@@ -1,0 +1,31 @@
+[package]
+name = "tfs_docker_tests"
+version = "0.1.0"
+edition = "2021"
+
+# This is a test-only crate for Docker integration tests
+# It doesn't have a lib.rs or main.rs - only tests
+
+[dependencies]
+# TFS dependencies
+tfs = { path = "../tfs" }
+tfs_http = { path = "../tfs_http" }
+tfs_node_cluster = { path = "../tfs_node_cluster" }
+tfs_http_cluster = { path = "../tfs_http_cluster" }
+
+# HTTP and serialization
+reqwest = { version = "0.12.12", default-features = false, features = ["rustls-tls", "json"] }
+http = "1.0"
+serde = { workspace = true }
+serde_json = { workspace = true }
+serde_yaml = "0.9"
+
+# Async runtime
+tokio = { version = "1.0", features = ["full"] }
+
+# Utilities
+uuid = { workspace = true }
+
+[dev-dependencies]
+# Additional test dependencies can go here if needed
+serial_test = "3.0"

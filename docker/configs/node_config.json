@@ -1,0 +1,71 @@
+{
+  "server": {
+    "admin_port": 8082,
+    "app_port": 8081,
+    "cluster_message_port": 8080
+  },
+  "node_name": "tfs_node",
+  "node_uuid": "00000000-0000-0000-0000-000000000000",
+  "log_level": "info,tower_http=debug,tfs_http=debug",
+  "log_dir": "/logs",
+  "middleware_factory_config": {
+    "middlewares": [
+      {
+        "name": "node_header_auth",
+        "middleware_type": "bearer_node_id",
+        "config": {
+          "header_name": "X-Node-UUID"
+        }
+      },
+      {
+        "name": "no_auth",
+        "middleware_type": "empty",
+        "config": {}
+      }
+    ],
+    "endpoint_mappings": [
+      {
+        "endpoint_type": "transaction",
+        "middleware_name": "node_header_auth"
+      }
+    ],
+    "default_middleware": "no_auth"
+  },
+  "message_dispatcher_config": {
+    "validator_header_name": "X-Node-UUID"
+  },
+  "static_config": {
+    "static_root": "/app",
+    "public_path": "static/public",
+    "private_path": "static/private"
+  },
+  "cors_config": {
+    "allowed_origins": [
+      "http://localhost:3000",
+      "http://localhost:8081",
+      "http://localhost:24081",
+      "http://localhost:13000"
+    ],
+    "allowed_methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    "allowed_headers": ["content-type", "authorization", "accept", "origin", "x-requested-with", "x-node-uuid"],
+    "allow_credentials": true
+  },
+  "enabled_transactions": [
+    {"name": "join_grid", "version": "0.1.0"},
+    {"name": "simple_join_grid", "version": "0.1.0"}
+  ],
+  "tfs_config": {
+    "standard_state_machines": [
+      {"name": "join_grid", "version": "0.1.0"},
+      {"name": "simple_join_grid", "version": "0.1.0"},
+      {"name": "node_status_distributor", "version": "0.1.0"}
+    ],
+    "visualizer_server_address": null
+  },
+  "ui_host": null,
+  "ui_keycloak_url": "http://localhost:8080",
+  "ui_keycloak_realm": "tfs_http_admin",
+  "ui_keycloak_client_id": "tfs_http_admin_client",
+  "ui_auth_provider": "keycloak",
+  "ui_redirect_uri": "http://localhost:13000/"
+}

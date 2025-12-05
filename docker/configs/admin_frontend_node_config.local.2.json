@@ -1,0 +1,12 @@
+{
+  "nodes": [
+    {
+      "name": "Node 0 (ICN)",
+      "ui_config_url": "http://localhost:26000/static/public/ui_config.json"
+    },
+    {
+      "name": "Node 1",
+      "ui_config_url": "http://localhost:26010/static/public/ui_config.json"
+    }
+  ]
+}

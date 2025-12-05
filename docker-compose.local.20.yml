@@ -1,0 +1,752 @@
+version: '3.8'
+
+# Docker Compose configuration for running 20 tfs_http nodes
+# with locally-built binaries using environment variable port configuration
+#
+# Usage:
+#   1. Build binary:  cargo build --release
+#   2. Build image:   ./build_docker.sh
+#   3. Start nodes:   docker-compose -f docker-compose.local.yml up -d
+#   4. View logs:     docker-compose -f docker-compose.local.yml logs -f
+#   5. Stop nodes:    docker-compose -f docker-compose.local.yml down
+
+services:
+  # Visualizer Server - Event visualization and monitoring
+  visualizer:
+    image: tfs_visualizer_server:latest
+    container_name: tfs_visualizer_20n
+    hostname: visualizer
+    ports:
+      - "9001:9001"
+    environment:
+      RUST_LOG: "info"
+      VISUALIZER_PORT: "9001"
+    networks:
+      - tfs_network
+
+  # Node 0 - ICN (Initial Connection Node)
+  node0:
+    image: tfs_http:latest
+    container_name: tfs_node_0
+    hostname: node0
+    ports:
+      - "24081:24081"  # admin
+      - "24082:24082"  # app
+      - "24083:24083"  # cluster
+    environment:
+      LOG_JSON: "false"
+      LOG_DISABLE_FILE: "true"
+      LOG_LEVEL: "info,tower_http=info,tfs_http=debug,tfs_http::transactions=trace"
+      NODE_NAME: "node_0"
+      NODE_UUID: "00000000-0000-0000-0000-000000000000"
+      ADMIN_PORT: "24081"
+      APP_PORT: "24082"
+      CLUSTER_MESSAGE_PORT: "24083"
+      VISUALIZER_SERVER_URL: "http://visualizer:9001/events"
+      UI_HOST: "node0"
+      UI_CONFIG_PATH: "/app/static/public/ui_config.json"
+      KEYCLOAK_URL: "http://localhost:8080"
+      KEYCLOAK_REALM: "tfs_http_admin"
+      KEYCLOAK_CLIENT_ID: "tfs_http_admin_client"
+      AUTH_PROVIDER: "keycloak"
+      UI_REDIRECT_URI: "http://localhost:13000/"
+    volumes:
+      - ./docker/configs/node_config.json:/app/config.json:ro
+      - node0_data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - tfs_network
+    depends_on:
+      - visualizer
+
+  node1:
+    image: tfs_http:latest
+    container_name: tfs_node_1
+    hostname: node1
+    ports:
+      - "24091:24091"
+      - "24092:24092"
+      - "24093:24093"
+    environment:
+      LOG_JSON: "false"
+      LOG_DISABLE_FILE: "true"
+      LOG_LEVEL: "info,tower_http=info,tfs_http=debug,tfs_http::transactions=trace"
+      NODE_NAME: "node_1"
+      NODE_UUID: "11111111-1111-1111-1111-111111111111"
+      ADMIN_PORT: "24091"
+      APP_PORT: "24092"
+      CLUSTER_MESSAGE_PORT: "24093"
+      VISUALIZER_SERVER_URL: "http://visualizer:9001/events"
+      UI_HOST: "node1"
+      UI_CONFIG_PATH: "/app/static/public/ui_config.json"
+      KEYCLOAK_URL: "http://localhost:8080"
+      KEYCLOAK_REALM: "tfs_http_admin"
+      KEYCLOAK_CLIENT_ID: "tfs_http_admin_client"
+      AUTH_PROVIDER: "keycloak"
+      UI_REDIRECT_URI: "http://localhost:13000/"
+    volumes:
+      - ./docker/configs/node_config.json:/app/config.json:ro
+      - node1_data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - tfs_network
+    depends_on:
+      - visualizer
+
+  node2:
+    image: tfs_http:latest
+    container_name: tfs_node_2
+    hostname: node2
+    ports:
+      - "24101:24101"
+      - "24102:24102"
+      - "24103:24103"
+    environment:
+      LOG_JSON: "false"
+      LOG_DISABLE_FILE: "true"
+      LOG_LEVEL: "info,tower_http=info,tfs_http=debug,tfs_http::transactions=trace"
+      NODE_NAME: "node_2"
+      NODE_UUID: "22222222-2222-2222-2222-222222222222"
+      ADMIN_PORT: "24101"
+      APP_PORT: "24102"
+      CLUSTER_MESSAGE_PORT: "24103"
+      VISUALIZER_SERVER_URL: "http://visualizer:9001/events"
+      UI_HOST: "node2"
+      UI_CONFIG_PATH: "/app/static/public/ui_config.json"
+      KEYCLOAK_URL: "http://localhost:8080"
+      KEYCLOAK_REALM: "tfs_http_admin"
+      KEYCLOAK_CLIENT_ID: "tfs_http_admin_client"
+      AUTH_PROVIDER: "keycloak"
+      UI_REDIRECT_URI: "http://localhost:13000/"
+    volumes:
+      - ./docker/configs/node_config.json:/app/config.json:ro
+      - node2_data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - tfs_network
+    depends_on:
+      - visualizer
+
+  node3:
+    image: tfs_http:latest
+    container_name: tfs_node_3
+    hostname: node3
+    ports:
+      - "24111:24111"
+      - "24112:24112"
+      - "24113:24113"
+    environment:
+      LOG_JSON: "false"
+      LOG_DISABLE_FILE: "true"
+      LOG_LEVEL: "info,tower_http=info,tfs_http=debug,tfs_http::transactions=trace"
+      NODE_NAME: "node_3"
+      NODE_UUID: "33333333-3333-3333-3333-333333333333"
+      ADMIN_PORT: "24111"
+      APP_PORT: "24112"
+      CLUSTER_MESSAGE_PORT: "24113"
+      VISUALIZER_SERVER_URL: "http://visualizer:9001/events"
+      UI_HOST: "node3"
+      UI_CONFIG_PATH: "/app/static/public/ui_config.json"
+      KEYCLOAK_URL: "http://localhost:8080"
+      KEYCLOAK_REALM: "tfs_http_admin"
+      KEYCLOAK_CLIENT_ID: "tfs_http_admin_client"
+      AUTH_PROVIDER: "keycloak"
+      UI_REDIRECT_URI: "http://localhost:13000/"
+    volumes:
+      - ./docker/configs/node_config.json:/app/config.json:ro
+      - node3_data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - tfs_network
+    depends_on:
+      - visualizer
+
+  node4:
+    image: tfs_http:latest
+    container_name: tfs_node_4
+    hostname: node4
+    ports:
+      - "24121:24121"
+      - "24122:24122"
+      - "24123:24123"
+    environment:
+      LOG_JSON: "false"
+      LOG_DISABLE_FILE: "true"
+      LOG_LEVEL: "info,tower_http=info,tfs_http=debug,tfs_http::transactions=trace"
+      NODE_NAME: "node_4"
+      NODE_UUID: "44444444-4444-4444-4444-444444444444"
+      ADMIN_PORT: "24121"
+      APP_PORT: "24122"
+      CLUSTER_MESSAGE_PORT: "24123"
+      VISUALIZER_SERVER_URL: "http://visualizer:9001/events"
+      UI_HOST: "node4"
+      UI_CONFIG_PATH: "/app/static/public/ui_config.json"
+      KEYCLOAK_URL: "http://localhost:8080"
+      KEYCLOAK_REALM: "tfs_http_admin"
+      KEYCLOAK_CLIENT_ID: "tfs_http_admin_client"
+      AUTH_PROVIDER: "keycloak"
+      UI_REDIRECT_URI: "http://localhost:13000/"
+    volumes:
+      - ./docker/configs/node_config.json:/app/config.json:ro
+      - node4_data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - tfs_network
+    depends_on:
+      - visualizer
+
+  node5:
+    image: tfs_http:latest
+    container_name: tfs_node_5
+    hostname: node5
+    ports:
+      - "24131:24131"
+      - "24132:24132"
+      - "24133:24133"
+    environment:
+      LOG_JSON: "false"
+      LOG_DISABLE_FILE: "true"
+      LOG_LEVEL: "info,tower_http=info,tfs_http=debug,tfs_http::transactions=trace"
+      NODE_NAME: "node_5"
+      NODE_UUID: "55555555-5555-5555-5555-555555555555"
+      ADMIN_PORT: "24131"
+      APP_PORT: "24132"
+      CLUSTER_MESSAGE_PORT: "24133"
+      VISUALIZER_SERVER_URL: "http://visualizer:9001/events"
+      UI_HOST: "node5"
+      UI_CONFIG_PATH: "/app/static/public/ui_config.json"
+      KEYCLOAK_URL: "http://localhost:8080"
+      KEYCLOAK_REALM: "tfs_http_admin"
+      KEYCLOAK_CLIENT_ID: "tfs_http_admin_client"
+      AUTH_PROVIDER: "keycloak"
+      UI_REDIRECT_URI: "http://localhost:13000/"
+    volumes:
+      - ./docker/configs/node_config.json:/app/config.json:ro
+      - node5_data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - tfs_network
+    depends_on:
+      - visualizer
+
+  node6:
+    image: tfs_http:latest
+    container_name: tfs_node_6
+    hostname: node6
+    ports:
+      - "24141:24141"
+      - "24142:24142"
+      - "24143:24143"
+    environment:
+      LOG_JSON: "false"
+      LOG_DISABLE_FILE: "true"
+      LOG_LEVEL: "info,tower_http=info,tfs_http=debug,tfs_http::transactions=trace"
+      NODE_NAME: "node_6"
+      NODE_UUID: "66666666-6666-6666-6666-666666666666"
+      ADMIN_PORT: "24141"
+      APP_PORT: "24142"
+      CLUSTER_MESSAGE_PORT: "24143"
+      VISUALIZER_SERVER_URL: "http://visualizer:9001/events"
+      UI_HOST: "node6"
+      UI_CONFIG_PATH: "/app/static/public/ui_config.json"
+      KEYCLOAK_URL: "http://localhost:8080"
+      KEYCLOAK_REALM: "tfs_http_admin"
+      KEYCLOAK_CLIENT_ID: "tfs_http_admin_client"
+      AUTH_PROVIDER: "keycloak"
+      UI_REDIRECT_URI: "http://localhost:13000/"
+    volumes:
+      - ./docker/configs/node_config.json:/app/config.json:ro
+      - node6_data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - tfs_network
+    depends_on:
+      - visualizer
+
+  node7:
+    image: tfs_http:latest
+    container_name: tfs_node_7
+    hostname: node7
+    ports:
+      - "24151:24151"
+      - "24152:24152"
+      - "24153:24153"
+    environment:
+      LOG_JSON: "false"
+      LOG_DISABLE_FILE: "true"
+      LOG_LEVEL: "info,tower_http=info,tfs_http=debug,tfs_http::transactions=trace"
+      NODE_NAME: "node_7"
+      NODE_UUID: "77777777-7777-7777-7777-777777777777"
+      ADMIN_PORT: "24151"
+      APP_PORT: "24152"
+      CLUSTER_MESSAGE_PORT: "24153"
+      VISUALIZER_SERVER_URL: "http://visualizer:9001/events"
+      UI_HOST: "node7"
+      UI_CONFIG_PATH: "/app/static/public/ui_config.json"
+      KEYCLOAK_URL: "http://localhost:8080"
+      KEYCLOAK_REALM: "tfs_http_admin"
+      KEYCLOAK_CLIENT_ID: "tfs_http_admin_client"
+      AUTH_PROVIDER: "keycloak"
+      UI_REDIRECT_URI: "http://localhost:13000/"
+    volumes:
+      - ./docker/configs/node_config.json:/app/config.json:ro
+      - node7_data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - tfs_network
+    depends_on:
+      - visualizer
+
+  node8:
+    image: tfs_http:latest
+    container_name: tfs_node_8
+    hostname: node8
+    ports:
+      - "24161:24161"
+      - "24162:24162"
+      - "24163:24163"
+    environment:
+      LOG_JSON: "false"
+      LOG_DISABLE_FILE: "true"
+      LOG_LEVEL: "info,tower_http=info,tfs_http=debug,tfs_http::transactions=trace"
+      NODE_NAME: "node_8"
+      NODE_UUID: "88888888-8888-8888-8888-888888888888"
+      ADMIN_PORT: "24161"
+      APP_PORT: "24162"
+      CLUSTER_MESSAGE_PORT: "24163"
+      VISUALIZER_SERVER_URL: "http://visualizer:9001/events"
+      UI_HOST: "node8"
+      UI_CONFIG_PATH: "/app/static/public/ui_config.json"
+      KEYCLOAK_URL: "http://localhost:8080"
+      KEYCLOAK_REALM: "tfs_http_admin"
+      KEYCLOAK_CLIENT_ID: "tfs_http_admin_client"
+      AUTH_PROVIDER: "keycloak"
+      UI_REDIRECT_URI: "http://localhost:13000/"
+    volumes:
+      - ./docker/configs/node_config.json:/app/config.json:ro
+      - node8_data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - tfs_network
+    depends_on:
+      - visualizer
+
+  node9:
+    image: tfs_http:latest
+    container_name: tfs_node_9
+    hostname: node9
+    ports:
+      - "24171:24171"
+      - "24172:24172"
+      - "24173:24173"
+    environment:
+      LOG_JSON: "false"
+      LOG_DISABLE_FILE: "true"
+      LOG_LEVEL: "info,tower_http=info,tfs_http=debug,tfs_http::transactions=trace"
+      NODE_NAME: "node_9"
+      NODE_UUID: "99999999-9999-9999-9999-999999999999"
+      ADMIN_PORT: "24171"
+      APP_PORT: "24172"
+      CLUSTER_MESSAGE_PORT: "24173"
+      VISUALIZER_SERVER_URL: "http://visualizer:9001/events"
+      UI_HOST: "node9"
+      UI_CONFIG_PATH: "/app/static/public/ui_config.json"
+      KEYCLOAK_URL: "http://localhost:8080"
+      KEYCLOAK_REALM: "tfs_http_admin"
+      KEYCLOAK_CLIENT_ID: "tfs_http_admin_client"
+      AUTH_PROVIDER: "keycloak"
+      UI_REDIRECT_URI: "http://localhost:13000/"
+    volumes:
+      - ./docker/configs/node_config.json:/app/config.json:ro
+      - node9_data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - tfs_network
+    depends_on:
+      - visualizer
+
+  node10:
+    image: tfs_http:latest
+    container_name: tfs_node_10
+    hostname: node10
+    ports:
+      - "24181:24181"
+      - "24182:24182"
+      - "24183:24183"
+    environment:
+      LOG_JSON: "false"
+      LOG_DISABLE_FILE: "true"
+      LOG_LEVEL: "info,tower_http=info,tfs_http=debug,tfs_http::transactions=trace"
+      NODE_NAME: "node_10"
+      NODE_UUID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+      ADMIN_PORT: "24181"
+      APP_PORT: "24182"
+      CLUSTER_MESSAGE_PORT: "24183"
+      VISUALIZER_SERVER_URL: "http://visualizer:9001/events"
+      UI_HOST: "node10"
+      UI_CONFIG_PATH: "/app/static/public/ui_config.json"
+      KEYCLOAK_URL: "http://localhost:8080"
+      KEYCLOAK_REALM: "tfs_http_admin"
+      KEYCLOAK_CLIENT_ID: "tfs_http_admin_client"
+      AUTH_PROVIDER: "keycloak"
+      UI_REDIRECT_URI: "http://localhost:13000/"
+    volumes:
+      - ./docker/configs/node_config.json:/app/config.json:ro
+      - node10_data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - tfs_network
+    depends_on:
+      - visualizer
+
+  node11:
+    image: tfs_http:latest
+    container_name: tfs_node_11
+    hostname: node11
+    ports:
+      - "24191:24191"
+      - "24192:24192"
+      - "24193:24193"
+    environment:
+      LOG_JSON: "false"
+      LOG_DISABLE_FILE: "true"
+      LOG_LEVEL: "info,tower_http=info,tfs_http=debug,tfs_http::transactions=trace"
+      NODE_NAME: "node_11"
+      NODE_UUID: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"
+      ADMIN_PORT: "24191"
+      APP_PORT: "24192"
+      CLUSTER_MESSAGE_PORT: "24193"
+      VISUALIZER_SERVER_URL: "http://visualizer:9001/events"
+      UI_HOST: "node11"
+      UI_CONFIG_PATH: "/app/static/public/ui_config.json"
+      KEYCLOAK_URL: "http://localhost:8080"
+      KEYCLOAK_REALM: "tfs_http_admin"
+      KEYCLOAK_CLIENT_ID: "tfs_http_admin_client"
+      AUTH_PROVIDER: "keycloak"
+      UI_REDIRECT_URI: "http://localhost:13000/"
+    volumes:
+      - ./docker/configs/node_config.json:/app/config.json:ro
+      - node11_data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - tfs_network
+    depends_on:
+      - visualizer
+
+  node12:
+    image: tfs_http:latest
+    container_name: tfs_node_12
+    hostname: node12
+    ports:
+      - "24201:24201"
+      - "24202:24202"
+      - "24203:24203"
+    environment:
+      LOG_JSON: "false"
+      LOG_DISABLE_FILE: "true"
+      LOG_LEVEL: "info,tower_http=info,tfs_http=debug,tfs_http::transactions=trace"
+      NODE_NAME: "node_12"
+      NODE_UUID: "cccccccc-cccc-cccc-cccc-cccccccccccc"
+      ADMIN_PORT: "24201"
+      APP_PORT: "24202"
+      CLUSTER_MESSAGE_PORT: "24203"
+      VISUALIZER_SERVER_URL: "http://visualizer:9001/events"
+      UI_HOST: "node12"
+      UI_CONFIG_PATH: "/app/static/public/ui_config.json"
+      KEYCLOAK_URL: "http://localhost:8080"
+      KEYCLOAK_REALM: "tfs_http_admin"
+      KEYCLOAK_CLIENT_ID: "tfs_http_admin_client"
+      AUTH_PROVIDER: "keycloak"
+      UI_REDIRECT_URI: "http://localhost:13000/"
+    volumes:
+      - ./docker/configs/node_config.json:/app/config.json:ro
+      - node12_data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - tfs_network
+    depends_on:
+      - visualizer
+
+  node13:
+    image: tfs_http:latest
+    container_name: tfs_node_13
+    hostname: node13
+    ports:
+      - "24211:24211"
+      - "24212:24212"
+      - "24213:24213"
+    environment:
+      LOG_JSON: "false"
+      LOG_DISABLE_FILE: "true"
+      LOG_LEVEL: "info,tower_http=info,tfs_http=debug,tfs_http::transactions=trace"
+      NODE_NAME: "node_13"
+      NODE_UUID: "dddddddd-dddd-dddd-dddd-dddddddddddd"
+      ADMIN_PORT: "24211"
+      APP_PORT: "24212"
+      CLUSTER_MESSAGE_PORT: "24213"
+      VISUALIZER_SERVER_URL: "http://visualizer:9001/events"
+      UI_HOST: "node13"
+      UI_CONFIG_PATH: "/app/static/public/ui_config.json"
+      KEYCLOAK_URL: "http://localhost:8080"
+      KEYCLOAK_REALM: "tfs_http_admin"
+      KEYCLOAK_CLIENT_ID: "tfs_http_admin_client"
+      AUTH_PROVIDER: "keycloak"
+      UI_REDIRECT_URI: "http://localhost:13000/"
+    volumes:
+      - ./docker/configs/node_config.json:/app/config.json:ro
+      - node13_data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - tfs_network
+    depends_on:
+      - visualizer
+
+  node14:
+    image: tfs_http:latest
+    container_name: tfs_node_14
+    hostname: node14
+    ports:
+      - "24221:24221"
+      - "24222:24222"
+      - "24223:24223"
+    environment:
+      LOG_JSON: "false"
+      LOG_DISABLE_FILE: "true"
+      LOG_LEVEL: "info,tower_http=info,tfs_http=debug,tfs_http::transactions=trace"
+      NODE_NAME: "node_14"
+      NODE_UUID: "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee"
+      ADMIN_PORT: "24221"
+      APP_PORT: "24222"
+      CLUSTER_MESSAGE_PORT: "24223"
+      VISUALIZER_SERVER_URL: "http://visualizer:9001/events"
+      UI_HOST: "node14"
+      UI_CONFIG_PATH: "/app/static/public/ui_config.json"
+      KEYCLOAK_URL: "http://localhost:8080"
+      KEYCLOAK_REALM: "tfs_http_admin"
+      KEYCLOAK_CLIENT_ID: "tfs_http_admin_client"
+      AUTH_PROVIDER: "keycloak"
+      UI_REDIRECT_URI: "http://localhost:13000/"
+    volumes:
+      - ./docker/configs/node_config.json:/app/config.json:ro
+      - node14_data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - tfs_network
+    depends_on:
+      - visualizer
+
+  node15:
+    image: tfs_http:latest
+    container_name: tfs_node_15
+    hostname: node15
+    ports:
+      - "24231:24231"
+      - "24232:24232"
+      - "24233:24233"
+    environment:
+      LOG_JSON: "false"
+      LOG_DISABLE_FILE: "true"
+      LOG_LEVEL: "info,tower_http=info,tfs_http=debug,tfs_http::transactions=trace"
+      NODE_NAME: "node_15"
+      NODE_UUID: "ffffffff-ffff-ffff-ffff-ffffffffffff"
+      ADMIN_PORT: "24231"
+      APP_PORT: "24232"
+      CLUSTER_MESSAGE_PORT: "24233"
+      VISUALIZER_SERVER_URL: "http://visualizer:9001/events"
+      UI_HOST: "node15"
+      UI_CONFIG_PATH: "/app/static/public/ui_config.json"
+      KEYCLOAK_URL: "http://localhost:8080"
+      KEYCLOAK_REALM: "tfs_http_admin"
+      KEYCLOAK_CLIENT_ID: "tfs_http_admin_client"
+      AUTH_PROVIDER: "keycloak"
+      UI_REDIRECT_URI: "http://localhost:13000/"
+    volumes:
+      - ./docker/configs/node_config.json:/app/config.json:ro
+      - node15_data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - tfs_network
+    depends_on:
+      - visualizer
+
+  node16:
+    image: tfs_http:latest
+    container_name: tfs_node_16
+    hostname: node16
+    ports:
+      - "24241:24241"
+      - "24242:24242"
+      - "24243:24243"
+    environment:
+      LOG_JSON: "false"
+      LOG_DISABLE_FILE: "true"
+      LOG_LEVEL: "info,tower_http=info,tfs_http=debug,tfs_http::transactions=trace"
+      NODE_NAME: "node_16"
+      NODE_UUID: "10101010-1010-1010-1010-101010101010"
+      ADMIN_PORT: "24241"
+      APP_PORT: "24242"
+      CLUSTER_MESSAGE_PORT: "24243"
+      VISUALIZER_SERVER_URL: "http://visualizer:9001/events"
+      UI_HOST: "node16"
+      UI_CONFIG_PATH: "/app/static/public/ui_config.json"
+      KEYCLOAK_URL: "http://localhost:8080"
+      KEYCLOAK_REALM: "tfs_http_admin"
+      KEYCLOAK_CLIENT_ID: "tfs_http_admin_client"
+      AUTH_PROVIDER: "keycloak"
+      UI_REDIRECT_URI: "http://localhost:13000/"
+    volumes:
+      - ./docker/configs/node_config.json:/app/config.json:ro
+      - node16_data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - tfs_network
+    depends_on:
+      - visualizer
+
+  node17:
+    image: tfs_http:latest
+    container_name: tfs_node_17
+    hostname: node17
+    ports:
+      - "24251:24251"
+      - "24252:24252"
+      - "24253:24253"
+    environment:
+      LOG_JSON: "false"
+      LOG_DISABLE_FILE: "true"
+      LOG_LEVEL: "info,tower_http=info,tfs_http=debug,tfs_http::transactions=trace"
+      NODE_NAME: "node_17"
+      NODE_UUID: "11011011-0110-1101-1011-011011011011"
+      ADMIN_PORT: "24251"
+      APP_PORT: "24252"
+      CLUSTER_MESSAGE_PORT: "24253"
+      VISUALIZER_SERVER_URL: "http://visualizer:9001/events"
+      UI_HOST: "node17"
+      UI_CONFIG_PATH: "/app/static/public/ui_config.json"
+      KEYCLOAK_URL: "http://localhost:8080"
+      KEYCLOAK_REALM: "tfs_http_admin"
+      KEYCLOAK_CLIENT_ID: "tfs_http_admin_client"
+      AUTH_PROVIDER: "keycloak"
+      UI_REDIRECT_URI: "http://localhost:13000/"
+    volumes:
+      - ./docker/configs/node_config.json:/app/config.json:ro
+      - node17_data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - tfs_network
+    depends_on:
+      - visualizer
+
+  node18:
+    image: tfs_http:latest
+    container_name: tfs_node_18
+    hostname: node18
+    ports:
+      - "24261:24261"
+      - "24262:24262"
+      - "24263:24263"
+    environment:
+      LOG_JSON: "false"
+      LOG_DISABLE_FILE: "true"
+      LOG_LEVEL: "info,tower_http=info,tfs_http=debug,tfs_http::transactions=trace"
+      NODE_NAME: "node_18"
+      NODE_UUID: "12121212-1212-1212-1212-121212121212"
+      ADMIN_PORT: "24261"
+      APP_PORT: "24262"
+      CLUSTER_MESSAGE_PORT: "24263"
+      VISUALIZER_SERVER_URL: "http://visualizer:9001/events"
+      UI_HOST: "node18"
+      UI_CONFIG_PATH: "/app/static/public/ui_config.json"
+      KEYCLOAK_URL: "http://localhost:8080"
+      KEYCLOAK_REALM: "tfs_http_admin"
+      KEYCLOAK_CLIENT_ID: "tfs_http_admin_client"
+      AUTH_PROVIDER: "keycloak"
+      UI_REDIRECT_URI: "http://localhost:13000/"
+    volumes:
+      - ./docker/configs/node_config.json:/app/config.json:ro
+      - node18_data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - tfs_network
+    depends_on:
+      - visualizer
+
+  node19:
+    image: tfs_http:latest
+    container_name: tfs_node_19
+    hostname: node19
+    ports:
+      - "24271:24271"
+      - "24272:24272"
+      - "24273:24273"
+    environment:
+      LOG_JSON: "false"
+      LOG_DISABLE_FILE: "true"
+      LOG_LEVEL: "info,tower_http=info,tfs_http=debug,tfs_http::transactions=trace"
+      NODE_NAME: "node_19"
+      NODE_UUID: "19191919-1919-1919-1919-191919191919"
+      ADMIN_PORT: "24271"
+      APP_PORT: "24272"
+      CLUSTER_MESSAGE_PORT: "24273"
+      VISUALIZER_SERVER_URL: "http://visualizer:9001/events"
+      UI_HOST: "node19"
+      UI_CONFIG_PATH: "/app/static/public/ui_config.json"
+      KEYCLOAK_URL: "http://localhost:8080"
+      KEYCLOAK_REALM: "tfs_http_admin"
+      KEYCLOAK_CLIENT_ID: "tfs_http_admin_client"
+      AUTH_PROVIDER: "keycloak"
+      UI_REDIRECT_URI: "http://localhost:13000/"
+    volumes:
+      - ./docker/configs/node_config.json:/app/config.json:ro
+      - node19_data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - tfs_network
+    depends_on:
+      - visualizer
+
+networks:
+  tfs_network:
+    driver: bridge
+
+volumes:
+  node0_data:
+  node1_data:
+  node2_data:
+  node3_data:
+  node4_data:
+  node5_data:
+  node6_data:
+  node7_data:
+  node8_data:
+  node9_data:
+  node10_data:
+  node11_data:
+  node12_data:
+  node13_data:
+  node14_data:
+  node15_data:
+  node16_data:
+  node17_data:
+  node18_data:
+  node19_data:

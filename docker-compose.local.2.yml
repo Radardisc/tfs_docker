@@ -1,0 +1,115 @@
+version: '3.8'
+
+# Docker Compose configuration for running 2 tfs_http nodes
+# with locally-built binaries using environment variable port configuration
+#
+# Usage:
+#   1. Build binary:  cargo build --release
+#   2. Build image:   ./build_docker.sh
+#   3. Start nodes:   docker-compose -f docker-compose.2nodes.yml up -d
+#   4. View logs:     docker-compose -f docker-compose.2nodes.yml logs -f
+#   5. Stop nodes:    docker-compose -f docker-compose.2nodes.yml down
+
+services:
+  # Visualizer Server - Event visualization and monitoring
+  visualizer:
+    image: tfs_visualizer_server:latest
+    container_name: tfs_visualizer_2n
+    hostname: visualizer
+    ports:
+      - "9001:9001"
+    environment:
+      RUST_LOG: "info"
+      VISUALIZER_PORT: "9001"
+    networks:
+      - tfs_network_2n
+
+  # Admin Frontend - Web UI for managing multiple nodes
+  admin_frontend:
+    image: tfs_http_admin_frontend:latest
+    container_name: tfs_admin_frontend_2n
+    hostname: admin_frontend
+    ports:
+      - "13000:80"
+    volumes:
+      - ./docker/configs/admin_frontend_node_config.local.2.json:/usr/share/nginx/html/tfs_http_nodes.json:ro
+    networks:
+      - tfs_network_2n
+    depends_on:
+      - node0
+      - node1
+
+  # Node 0 - ICN (Initial Connection Node)
+  node0:
+    image: tfs_http:latest
+    container_name: tfs_node_0_2n
+    hostname: node0
+    ports:
+      - "26000:26000"  # admin
+      - "26001:26001"  # app
+      - "26002:26002"  # cluster
+    environment:
+      LOG_JSON: "false"
+      LOG_DISABLE_FILE: "true"
+      LOG_LEVEL: "info,tower_http=info,tfs_http=debug,tfs_http::transactions=trace"
+      NODE_NAME: "node_0"
+      NODE_UUID: "a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d"
+      ADMIN_PORT: "26000"
+      APP_PORT: "26001"
+      CLUSTER_MESSAGE_PORT: "26002"
+      VISUALIZER_SERVER_URL: "http://visualizer:9001/events"
+      UI_HOST: "node0"
+      UI_CONFIG_PATH: "/app/static/public/ui_config.json"
+      KEYCLOAK_URL: "http://localhost:8080"
+      KEYCLOAK_REALM: "tfs_http_admin"
+      KEYCLOAK_CLIENT_ID: "tfs_http_admin_client"
+      AUTH_PROVIDER: "keycloak"
+      UI_REDIRECT_URI: "http://localhost:13000/"
+    volumes:
+      - ./docker/configs/node_config.json:/app/config.json:ro
+      - node0_2n_data:/data
+    networks:
+      - tfs_network_2n
+    depends_on:
+      - visualizer
+
+  node1:
+    image: tfs_http:latest
+    container_name: tfs_node_1_2n
+    hostname: node1
+    ports:
+      - "26010:26010"
+      - "26011:26011"
+      - "26012:26012"
+    environment:
+      LOG_JSON: "false"
+      LOG_DISABLE_FILE: "true"
+      LOG_LEVEL: "info,tower_http=info,tfs_http=debug,tfs_http::transactions=trace"
+      NODE_NAME: "node_1"
+      NODE_UUID: "f6e5d4c3-b2a1-4d5e-9f8a-7b6c5d4e3f2a"
+      ADMIN_PORT: "26010"
+      APP_PORT: "26011"
+      CLUSTER_MESSAGE_PORT: "26012"
+      VISUALIZER_SERVER_URL: "http://visualizer:9001/events"
+      UI_HOST: "node1"
+      UI_CONFIG_PATH: "/app/static/public/ui_config.json"
+      KEYCLOAK_URL: "http://localhost:8080"
+      KEYCLOAK_REALM: "tfs_http_admin"
+      KEYCLOAK_CLIENT_ID: "tfs_http_admin_client"
+      AUTH_PROVIDER: "keycloak"
+      UI_REDIRECT_URI: "http://localhost:13000/"
+    volumes:
+      - ./docker/configs/node_config.json:/app/config.json:ro
+      - node1_2n_data:/data
+    networks:
+      - tfs_network_2n
+    depends_on:
+      - visualizer
+
+networks:
+  tfs_network_2n:
+    driver: bridge
+
+volumes:
+  node0_2n_data:
+  node1_2n_data:
